@@ -1,0 +1,15 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+audit.jsonl
+known_hosts
+
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+.vscode/
+.idea/
+Thumbs.db

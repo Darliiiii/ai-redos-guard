@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['127.0.0.1:9093']
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: 'redos_nodes'
+    static_configs:
+      - targets: ['192.168.56.11:9100']
+        labels:
+          host: 'redos-gw'
+      - targets: ['192.168.56.12:9100']
+        labels:
+          host: 'redos-app'
+      - targets: ['192.168.56.13:9100']
+        labels:
+          host: 'redos-db'
+
+  - job_name: 'blackbox_http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://192.168.56.11
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
