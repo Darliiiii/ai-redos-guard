@@ -5,29 +5,29 @@ Autonomous SRE/NetOps agent for diagnosing and performing human-in-the-loop reme
 Built with FastAPI, Ollama (qwen2.5-coder:7b), Paramiko, SQLite (WAL), Telegram Bot API, Prometheus + Alertmanager, and an append-only rsyslog SIEM.
 
 Architecture
-
-[ redos-gw  (192.168.56.11) ] -> Nginx reverse proxy (:80)
-[ redos-app (192.168.56.12) ] -> Python app (:8080)
-[ redos-db  (192.168.56.13) ] -> PostgreSQL (:5432) + Prometheus (:9090) + Alertmanager (:9093)
-                                  + Blackbox Exporter (:9115) + rsyslog SIEM (TCP :5140, chattr +a)
-               |
-               | Alertmanager Webhook (Bearer Auth / optional HMAC-SHA256)
-               v
-[ FastAPI Server (server.py) ] <---> [ SQLite Ticket Store (sre_state.db, WAL) ]
-               |
-               v
-[ LLM SRE Agent (agent.py)   ] <---> [ Ollama qwen2.5-coder:7b ]
-               |
-      +--------+-----------------------------+
-      |                                      |
-      v                                      v
-[ SSHConnectionPool ]              [ Telegram ChatOps ]
-  (Paramiko RejectPolicy,            (/nodes, /check, /tickets,
-   per-incident reuse)                /audit, /verify, /status)
-      |
-      v
-[ Audit Hash Chain (audit.jsonl) ] -> async RFC 5424 Syslog -> [ rsyslog SIEM ]
-
+```text
+                +-----------------------------------+
+                | Prometheus + Blackbox + Alertmgr  |
+                |        (redos-db:9090/9093)       |
+                +-----------------+-----------------+
+                                  | Bearer / HMAC webhook
+                                  v
++-------------+     +-------------+     +-------------------+
+|  redos-gw   | --> |  redos-app  | --> |     redos-db      |
+| Nginx :80   |     | Python :8080|     | PostgreSQL :5432  |
++-------------+     +-------------+     | rsyslog SIEM :5140|
+                           ^            |   (chattr +a)     |
+                           | SSH pool   +---------^---------+
+                     +-----+-----+                | RFC 5424 Syslog
+                     | agent.py  |----------------+
+                     | (Ollama)  |  audit.jsonl (HMAC chain)
+                     +-----^-----+
+                           |
+                     +-----+-----+
+                     | server.py | <---> Telegram ChatOps
+                     | (FastAPI) | <---> SQLite WAL (sre_state.db)
+                     +-----------+
+```
 Key Engineering Features
 
 Autonomous Diagnostics & Guardrails
