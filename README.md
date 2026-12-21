@@ -1,3 +1,4 @@
+![CI](https://github.com/Darliiiii/ai-redos-guard/actions/workflows/ci.yml/badge.svg)
 ai-redos-guard
 
 Autonomous SRE/NetOps agent for diagnosing and performing human-in-the-loop remediation across a 3-node RED OS 8 cluster (Nginx, Python backend, PostgreSQL).
