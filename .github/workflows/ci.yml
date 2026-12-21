@@ -28,4 +28,5 @@ jobs:
 
       - name: Validate YAML configs
         run: |
+          pip install pyyaml
           python -c "import glob, yaml; [yaml.safe_load(open(p, encoding='utf-8')) for p in glob.glob('configs/**/*.yml', recursive=True) + glob.glob('configs/**/*.yaml', recursive=True)]"
